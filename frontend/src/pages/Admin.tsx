@@ -5,8 +5,10 @@ import {
   useGetRealisations,
   useAddRealisation,
   useDeleteRealisation,
+  useGetSiteStats,
+  useResetSiteStats,
 } from '../hooks/useQueries';
-import { Lock, CheckCircle2, AlertCircle, ImagePlus, Trash2 } from 'lucide-react';
+import { Lock, CheckCircle2, AlertCircle, ImagePlus, Trash2, BarChart3, RotateCcw } from 'lucide-react';
 
 function compressImage(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -43,6 +45,8 @@ export default function Admin() {
   const { data: realisations = [] } = useGetRealisations();
   const addRealisation = useAddRealisation();
   const deleteRealisation = useDeleteRealisation();
+  const { data: stats } = useGetSiteStats(password, isAuthenticated);
+  const resetStats = useResetSiteStats();
 
   const [realisationsVisible, setRealisationsVisible] = useState(false);
   const [contactVisible, setContactVisible] = useState(false);
@@ -135,6 +139,16 @@ export default function Admin() {
     }
   };
 
+  const handleResetStats = async () => {
+    try {
+      await resetStats.mutateAsync(password);
+      setSavedMsg('Compteurs remis à zéro.');
+      setTimeout(() => setSavedMsg(''), 3000);
+    } catch {
+      setErrorMsg('Erreur lors de la remise à zéro.');
+    }
+  };
+
   if (!isAuthenticated) {
     return (
       <div className="container mx-auto flex min-h-[60vh] items-center justify-center px-4">
@@ -169,7 +183,7 @@ export default function Admin() {
     <div className="container mx-auto max-w-2xl px-4 py-12">
       <h1 className="mb-2 text-2xl font-bold">Gestion du site BIGELEC</h1>
       <p className="mb-8 text-sm text-muted-foreground">
-        Gérez l'affichage des onglets et publiez vos photos de chantiers en temps réel.
+        Suivez votre audience, gérez l'affichage des onglets et publiez vos chantiers.
       </p>
 
       {savedMsg && (
@@ -185,6 +199,63 @@ export default function Admin() {
           <span>{errorMsg}</span>
         </div>
       )}
+
+      {/* Tableau de bord Statistiques */}
+      <div className="mb-10 rounded-xl border border-border bg-card p-6 shadow-sm">
+        <div className="mb-4 flex items-center justify-between">
+          <div className="flex items-center gap-2 text-primary">
+            <BarChart3 className="h-5 w-5" />
+            <h2 className="text-lg font-bold text-foreground">Statistiques & Origine du trafic</h2>
+          </div>
+          <button
+            type="button"
+            onClick={handleResetStats}
+            className="inline-flex items-center gap-1 rounded-md border border-border px-2.5 py-1 text-xs text-muted-foreground hover:bg-muted"
+            title="Remettre les compteurs à zéro"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            Réinitialiser
+          </button>
+        </div>
+
+        <div className="mb-6 grid grid-cols-2 gap-4">
+          <div className="rounded-lg bg-muted/50 p-4 text-center">
+            <div className="text-3xl font-bold text-primary">{stats?.visits ?? 0}</div>
+            <div className="text-xs text-muted-foreground">Visites totales</div>
+          </div>
+          <div className="rounded-lg bg-muted/50 p-4 text-center">
+            <div className="text-3xl font-bold text-accent">{stats?.devisClicks ?? 0}</div>
+            <div className="text-xs text-muted-foreground">Clics sur « Devis »</div>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Sources des visiteurs
+          </div>
+          {(['Google', 'Bing / IA', 'Réseaux', 'Direct'] as const).map((source) => {
+            const count = stats?.sources?.[source] ?? 0;
+            const total = stats?.visits || 1;
+            const pct = stats?.visits ? Math.round((count / total) * 100) : 0;
+            return (
+              <div key={source} className="space-y-1">
+                <div className="flex justify-between text-sm">
+                  <span>{source}</span>
+                  <span className="font-medium">
+                    {count} ({pct}%)
+                  </span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+                  <div
+                    className="h-full rounded-full bg-primary transition-all"
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
 
       {/* Interrupteurs d'affichage */}
       {isLoading ? (
