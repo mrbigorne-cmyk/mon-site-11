@@ -35,7 +35,7 @@ export default function Accueil() {
       {/* Hero Section with Banner MP4 */}
       <section className="relative w-full">
         <video
-          src="/assets/banniere.mp4"
+          src="/assets/banniere.MP4"
           autoPlay
           loop
           muted
