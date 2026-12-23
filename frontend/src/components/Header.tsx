@@ -1,13 +1,28 @@
-import { Link, useRouterState } from '@tanstack/react-router';
+import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
 import { usePageVisibility } from '../hooks/useQueries';
 import { Menu, X } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 
 export default function Header() {
+  const navigate = useNavigate();
   const routerState = useRouterState();
   const currentPath = routerState.location.pathname;
   const { data: visibility } = usePageVisibility();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const clickTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleLogoClick = () => {
+    if (clickTimer.current) {
+      clearTimeout(clickTimer.current);
+      clickTimer.current = null;
+      navigate({ to: '/admin1109' });
+    } else {
+      clickTimer.current = setTimeout(() => {
+        clickTimer.current = null;
+        navigate({ to: '/' });
+      }, 300);
+    }
+  };
 
   const navLinks = [
     { path: '/', label: 'Accueil' },
@@ -19,14 +34,19 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto flex h-20 items-center justify-between px-4">
-        <Link to="/admin1109" className="flex items-center gap-3">
+        <div
+          onClick={handleLogoClick}
+          role="button"
+          tabIndex={0}
+          className="flex cursor-pointer select-none items-center gap-3"
+        >
           <video
             src="/assets/BD58F57B-6A33-4412-B4AE-A6D8D85474BA.MP4"
             autoPlay
             loop
             muted
             playsInline
-            className="h-16 w-auto"
+            className="h-16 w-auto pointer-events-none"
           />
           <div className="flex flex-col">
             <div className="text-xl font-bold leading-tight md:text-2xl">
@@ -37,7 +57,7 @@ export default function Header() {
               solution électrique
             </div>
           </div>
-        </Link>
+        </div>
 
         <nav className="hidden items-center gap-8 md:flex">
           {navLinks.map((link) => (
