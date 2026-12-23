@@ -1,8 +1,38 @@
 const ADMIN_PASSWORD = "1109";
 
+const SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://sitemaps.org">
+  <url>
+    <loc>https://bigelec.fr</loc>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://bigelec.fr</loc>
+    <priority>0.8</priority>
+  </url>
+</urlset>`;
+
+const ROBOTS_TXT = `User-agent: *
+Allow: /
+Disallow: /admin1109
+
+Sitemap: https://bigelec.fr`;
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+
+    if (url.pathname === "/sitemap.xml") {
+      return new Response(SITEMAP_XML, {
+        headers: { "Content-Type": "application/xml; charset=utf-8" },
+      });
+    }
+
+    if (url.pathname === "/robots.txt") {
+      return new Response(ROBOTS_TXT, {
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+      });
+    }
 
     if (url.pathname === "/api/visibility") {
       if (request.method === "GET") {
