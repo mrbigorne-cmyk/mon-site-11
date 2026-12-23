@@ -1,0 +1,15 @@
+{
+  "frontend/src/App.tsx": "Main application component with TanStack Router setup, defining all routes with a shared Layout, and a PublicLayout wrapper that includes visit tracking for public pages only.",
+  "frontend/src/hooks/useQueries.ts": "React Query hooks for managing page visibility, visit counter, description text, image metadata, and public content retrieval with proper cache invalidation using setQueryData for immediate updates and backend synchronization via shared methods.",
+  "frontend/src/components/Header.tsx": "Responsive navigation header with logo, \"BIGELEC - solution électrique\" text (styled with orange \"BIG\", blue \"ELEC\", and neutral \"solution électrique\"), desktop/mobile menus, and dynamic visibility of the \"Nos réalisations\" link based on backend state.",
+  "frontend/src/components/Footer.tsx": "Simple footer component displaying copyright notice with link to caffeine.ai.",
+  "frontend/src/pages/Accueil.tsx": "Home page featuring a full-width responsive banner GIF (now sourced from https://i.imgur.com/bF4LN7S.gif) that loops infinitely, followed by feature cards highlighting company strengths and a call-to-action section.",
+  "frontend/src/pages/Services.tsx": "Services page displaying six electrical service offerings in a grid layout with icons, titles, and descriptions.",
+  "frontend/src/pages/Realisations.tsx": "Public portfolio page that fetches and displays description text and uploaded images from backend with loading states and empty state handling.",
+  "frontend/src/pages/Contact.tsx": "Contact page with company information and a Formspree-integrated contact form that displays an instant success message fading out after 3 seconds, with proper form data binding and submission handling.",
+  "frontend/src/pages/Admin.tsx": "Admin dashboard at /admin1109 with visit counter display, page visibility toggle using direct backend state binding, description text editor, and image upload/display/delete functionality with proper error handling and loading states.",
+  "frontend/src/index.css": "Global styles with OKLCH color system customized for blue and orange theme matching the BIGELEC brand.",
+  "frontend/tailwind.config.js": "Tailwind configuration with extended color tokens for the blue and orange theme.",
+  "frontend/index.html": "HTML entry point with updated site title \"BIGELEC - entreprise d'électricité\" and French language attribute.",
+  "frontend/src/components/VisitTracker.tsx": "Component that automatically increments the visit counter on mount for tracking public page visits."
+}

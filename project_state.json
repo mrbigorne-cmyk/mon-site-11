@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 3,
+  "summary": "New project",
+  "architectural_notes": [],
+  "known_issues": [],
+  "isFixRequest": false,
+  "existing_features": [
+    {
+      "id": "feature-on-the-accueil-home-page-replace-the-current-hero-banner-image-gif-with-the-image-from-https-imgur-com-a-wwtiiga-bf4ln7s-do-not-modify-any-other-component-page-style-or-logic",
+      "title": "On the Accueil (home) page, replace the current hero banner image/GIF with the image from https://imgur.com/a/WWTiiga#bF4LN7S. Do not modify any other component, page, style, or logic.",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [],
+  "projectName": "Replace homepage hero image with new Imgur image",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

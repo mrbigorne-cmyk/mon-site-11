@@ -1,0 +1,39 @@
+{
+  "kind": "build_request",
+  "title": "Replace homepage hero image with new Imgur image",
+  "priority": "normal",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "On the Accueil (home) page, replace the current hero banner image/GIF with the image from https://imgur.com/a/WWTiiga#bF4LN7S. Do not modify any other component, page, style, or logic.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-user-1"
+        ],
+        "quotes": [
+          "tu ne touche à rien d'autre que l'image qui est sur l'accueil et tu la remplace par celle là : https://imgur.com/a/WWTiiga#bF4LN7S"
+        ]
+      },
+      "acceptanceCriteria": [
+        "The hero banner on the Accueil page displays the image from https://imgur.com/a/WWTiiga#bF4LN7S",
+        "No other page, component, style, or backend logic has been changed",
+        "The image renders correctly on both desktop and mobile viewports"
+      ]
+    }
+  ],
+  "constraints": [
+    "Only modify the hero image in frontend/src/pages/Accueil.tsx — touch nothing else",
+    "Do not alter any backend files",
+    "Do not alter any other frontend files, components, styles, or routes"
+  ],
+  "nonGoals": [
+    "Changing layout, styles, or any other visual elements",
+    "Modifying backend logic or data",
+    "Updating any page other than Accueil"
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  }
+}

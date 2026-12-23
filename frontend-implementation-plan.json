@@ -1,0 +1,23 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Replace homepage hero image with new Imgur image",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "summary": "Replace the hero banner image on the Accueil page with the image from https://imgur.com/a/WWTiiga#bF4LN7S",
+      "acceptanceCriteria": [
+        "The hero banner on the Accueil page displays the image from https://imgur.com/a/WWTiiga#bF4LN7S",
+        "No other page, component, style, or backend logic has been changed",
+        "The image renders correctly on both desktop and mobile viewports"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/Accueil.tsx",
+          "operation": "modify",
+          "description": "Replace the current hero banner image source with the direct Imgur CDN URL (https://i.imgur.com/bF4LN7S.gif or appropriate format) for the image from https://imgur.com/a/WWTiiga#bF4LN7S. Update only the src attribute of the hero image element without modifying any other component, styling, layout, or logic on the page."
+        }
+      ]
+    }
+  ]
+}

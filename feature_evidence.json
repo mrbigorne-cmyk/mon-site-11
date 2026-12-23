@@ -1,0 +1,25 @@
+{
+  "kind": "feature_evidence_report",
+  "features": [
+    {
+      "featureId": "feature-on-the-accueil-home-page-replace-the-current-hero-banner-image-gif-with-the-image-from-https-imgur-com-a-wwtiiga-bf4ln7s-do-not-modify-any-other-component-page-style-or-logic",
+      "featureTitle": "On the Accueil (home) page, replace the current hero banner image/GIF with the image from https://imgur.com/a/WWTiiga#bF4LN7S. Do not modify any other component, page, style, or logic.",
+      "files": [
+        "frontend/src/pages/Accueil.tsx"
+      ],
+      "components": [
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "blob-storage@4.0.0",
+        "authorization@4.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-1"
+      ],
+      "confidence": "high"
+    }
+  ]
+}
