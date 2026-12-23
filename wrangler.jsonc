@@ -1,0 +1,16 @@
+{
+  "name": "mon-site-11",
+  "main": "worker.js",
+  "compatibility_date": "2025-01-01",
+  "assets": {
+    "directory": "./build-template/src/frontend/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "BIGELEC_KV",
+      "id": "fbb71654ae4f41a2bffe2bfbbe252825"
+    }
+  ]
+}
