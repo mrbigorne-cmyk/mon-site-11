@@ -50,6 +50,40 @@ export function useUpdateVisibility() {
   });
 }
 
+export function useIncrementVisits() {
+  return useMutation({
+    mutationFn: async () => null,
+  });
+}
+
+export function useGetTotalVisits() {
+  return useQuery({ queryKey: ['totalVisits'], queryFn: async () => 0 });
+}
+
+export function useGetRealisations() {
+  return useQuery({ queryKey: ['realisations'], queryFn: async () => [] });
+}
+
+export function useAddRealisation() {
+  return useMutation({ mutationFn: async () => null });
+}
+
+export function useDeleteRealisation() {
+  return useMutation({ mutationFn: async () => null });
+}
+
+export function useSubmitQuoteRequest() {
+  return useMutation({ mutationFn: async () => null });
+}
+
+export function useGetQuoteRequests() {
+  return useQuery({ queryKey: ['quoteRequests'], queryFn: async () => [] });
+}
+
+export function useUpdateQuoteStatus() {
+  return useMutation({ mutationFn: async () => null });
+}
+
 export function useGetRealisations() {
   return useQuery({ queryKey: ['realisations'], queryFn: async () => [] });
 }
