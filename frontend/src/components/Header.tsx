@@ -22,11 +22,15 @@ export default function Header() {
       <div className="container mx-auto flex h-20 items-center justify-between px-4">
         {/* Logo and Text */}
         <Link to="/" className="flex items-center gap-3">
-          <img
-            src="/assets/Grok-Video-7081B371-99A0-48D4-9BAD-95B23FF6A7AC.gif"
-            alt="BIGELEC Logo"
-            className="h-16 w-auto"
-          />
+          <video
+  src="/assets/BD58F57B-6A33-4412-B4AE-A6D8D85474BA.MP4"
+  autoPlay
+  loop
+  muted
+  playsInline
+  className="h-16 w-auto"
+/>
+
           <div className="flex flex-col">
             <div className="text-xl font-bold leading-tight md:text-2xl">
               <span className="text-accent">BIG</span>
