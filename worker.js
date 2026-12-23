@@ -1,22 +1,26 @@
 const ADMIN_PASSWORD = "1109";
 
-const SITEMAP_XML = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://sitemaps.org">
-  <url>
-    <loc>https://bigelec.fr</loc>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://bigelec.fr</loc>
-    <priority>0.8</priority>
-  </url>
-</urlset>`;
+const SITEMAP_XML = [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://sitemaps.org">',
+  '  <url>',
+  '    <loc>https://bigelec.fr</loc>',
+  '    <priority>1.0</priority>',
+  '  </url>',
+  '  <url>',
+  '    <loc>https://bigelec.fr</loc>',
+  '    <priority>0.8</priority>',
+  '  </url>',
+  '</urlset>'
+].join('\n');
 
-const ROBOTS_TXT = `User-agent: *
-Allow: /
-Disallow: /admin1109
-
-Sitemap: https://bigelec.fr`;
+const ROBOTS_TXT = [
+  'User-agent: *',
+  'Allow: /',
+  'Disallow: /admin1109',
+  '',
+  'Sitemap: https://bigelec.fr'
+].join('\n');
 
 export default {
   async fetch(request, env) {
