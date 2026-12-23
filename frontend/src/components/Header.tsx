@@ -15,7 +15,7 @@ export default function Header() {
     if (clickTimer.current) {
       clearTimeout(clickTimer.current);
       clickTimer.current = null;
-      navigate({ to: '/admin1109' });
+      navigate({ to: '/admin' });
     } else {
       clickTimer.current = setTimeout(() => {
         clickTimer.current = null;
