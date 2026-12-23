@@ -14,7 +14,7 @@ const SITEMAP_XML =
 const ROBOTS_TXT =
   'User-agent: *\n' +
   'Allow: /\n' +
-  'Disallow: /admin1109\n\n' +
+  'Disallow: /admin\n\n' +
   'Sitemap: ' + P + H + '/sitemap.xml';
 
 export default {
