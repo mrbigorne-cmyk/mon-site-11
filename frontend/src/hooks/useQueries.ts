@@ -62,6 +62,16 @@ export function useGetRealisations() {
   return useQuery({ queryKey: ['realisations'], queryFn: async () => [] });
 }
 
+export function useGetNoRealisationsContent() {
+  return useQuery({
+    queryKey: ['noRealisationsContent'],
+    queryFn: async () => ({
+      title: 'Nos réalisations arrivent bientôt',
+      description: 'Cette rubrique est en cours de préparation.',
+    }),
+  });
+}
+
 export function useAddRealisation() {
   return useMutation({ mutationFn: async () => null });
 }
@@ -81,4 +91,3 @@ export function useGetQuoteRequests() {
 export function useUpdateQuoteStatus() {
   return useMutation({ mutationFn: async () => null });
 }
-
