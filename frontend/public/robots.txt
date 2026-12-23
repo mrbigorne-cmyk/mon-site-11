@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin1109
+
+Sitemap: https://bigelec.fr
