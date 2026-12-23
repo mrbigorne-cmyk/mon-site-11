@@ -71,7 +71,7 @@ const contactRoute = createRoute({
 
 const adminRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/admin1109',
+  path: '/admin',
   component: Admin,
 });
 
