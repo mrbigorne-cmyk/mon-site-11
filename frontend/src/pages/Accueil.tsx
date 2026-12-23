@@ -1,38 +1,22 @@
 import { Button } from '@/components/ui/button';
 import { useNavigate } from '@tanstack/react-router';
-import { usePageVisibility } from '../hooks/useQueries';
+import { usePageVisibility, useTrackDevisClick } from '../hooks/useQueries';
 import { Zap, Shield, Clock, Award } from 'lucide-react';
 
 export default function Accueil() {
   const navigate = useNavigate();
   const { data: visibility } = usePageVisibility();
+  const trackDevis = useTrackDevisClick();
 
   const features = [
-    {
-      icon: Zap,
-      title: 'Expertise Technique',
-      description: 'Des solutions électriques professionnelles adaptées à vos besoins',
-    },
-    {
-      icon: Shield,
-      title: 'Sécurité Garantie',
-      description: 'Conformité aux normes et sécurité maximale pour tous nos travaux',
-    },
-    {
-      icon: Clock,
-      title: 'Disponibilité',
-      description: 'Service rapide et efficace pour vos urgences électriques',
-    },
-    {
-      icon: Award,
-      title: 'Qualité Certifiée',
-      description: 'Travaux de qualité supérieure avec garantie',
-    },
+    { icon: Zap, title: 'Expertise Technique', description: 'Solutions électriques sur mesure' },
+    { icon: Shield, title: 'Sécurité Garantie', description: 'Conformité totale aux normes' },
+    { icon: Clock, title: 'Disponibilité', description: 'Intervention rapide sur site' },
+    { icon: Award, title: 'Qualité Certifiée', description: 'Travaux garantis et soignés' },
   ];
 
   return (
     <div className="flex flex-col">
-      {/* Hero Section with Banner MP4 */}
       <section className="relative w-full">
         <video
           src="/assets/banniere.MP4"
@@ -45,7 +29,6 @@ export default function Accueil() {
         />
       </section>
 
-      {/* Features Section */}
       <section className="py-16 md:py-24">
         <div className="container mx-auto px-4">
           <div className="mb-12 text-center">
@@ -53,7 +36,7 @@ export default function Accueil() {
               Pourquoi Choisir BIGELEC ?
             </h1>
             <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
-              Une expertise reconnue et un service de qualité pour tous vos besoins électriques
+              Un savoir-faire reconnu pour tous vos projets électriques autour de Velaux
             </p>
           </div>
 
@@ -77,7 +60,6 @@ export default function Accueil() {
         </div>
       </section>
 
-      {/* CTA Section */}
       {visibility?.contact && (
         <section className="bg-gradient-to-r from-primary/10 to-accent/10 py-16">
           <div className="container mx-auto px-4 text-center">
@@ -85,9 +67,15 @@ export default function Accueil() {
               Besoin d'un Électricien ?
             </h2>
             <p className="mb-8 text-lg text-muted-foreground">
-              Contactez-nous dès aujourd'hui pour un devis gratuit
+              Demandez votre estimation gratuite dès maintenant
             </p>
-            <Button size="lg" onClick={() => navigate({ to: '/contact' })}>
+            <Button
+              size="lg"
+              onClick={() => {
+                trackDevis();
+                navigate({ to: '/contact' });
+              }}
+            >
               Demander un Devis
             </Button>
           </div>
