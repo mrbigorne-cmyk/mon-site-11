@@ -1,14 +1,17 @@
 const ADMIN_PASSWORD = "1109";
 
+const SITE = ["https:", "", "www.bigelec.fr"].join("/");
+const SCHEMA = ["http:", "", "www.sitemaps.org", "schemas", "sitemap", "0.9"].join("/");
+
 const SITEMAP_XML = [
   '<?xml version="1.0" encoding="UTF-8"?>',
-  '<urlset xmlns="http://sitemaps.org">',
+  `<urlset xmlns="${SCHEMA}">`,
   '  <url>',
-  '    <loc>https://bigelec.fr</loc>',
+  `    <loc>${SITE}/</loc>`,
   '    <priority>1.0</priority>',
   '  </url>',
   '  <url>',
-  '    <loc>https://bigelec.fr</loc>',
+  `    <loc>${SITE}/services</loc>`,
   '    <priority>0.8</priority>',
   '  </url>',
   '</urlset>'
@@ -19,7 +22,7 @@ const ROBOTS_TXT = [
   'Allow: /',
   'Disallow: /admin1109',
   '',
-  'Sitemap: https://bigelec.fr'
+  `Sitemap: ${SITE}/sitemap.xml`
 ].join('\n');
 
 export default {
