@@ -1,298 +1,159 @@
 import { useState, useEffect } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
-import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
-import { Input } from '@/components/ui/input';
-import {
-  usePageVisibility,
-  useSetPageVisibility,
-  useGetVisits,
-  useGetDescription,
-  useSetDescription,
-  useGetAllImagesMetaData,
-  useSaveImageMetaData,
-  useDeleteImageMetaData,
-} from '../hooks/useQueries';
-import { Loader2, Eye, EyeOff, Users, Upload, Trash2, Save } from 'lucide-react';
-import type { ImageMetaData } from '../backend';
+import { usePageVisibility, useUpdateVisibility } from '../hooks/useQueries';
+import { Lock, CheckCircle2, AlertCircle } from 'lucide-react';
 
 export default function Admin() {
-  const { data: isVisible, isLoading: visibilityLoading } = usePageVisibility();
-  const setVisibility = useSetPageVisibility();
-  const { data: visits, isLoading: visitsLoading } = useGetVisits();
-  const { data: description, isLoading: descriptionLoading } = useGetDescription();
-  const setDescription = useSetDescription();
-  const { data: images, isLoading: imagesLoading } = useGetAllImagesMetaData();
-  const saveImageMetaData = useSaveImageMetaData();
-  const deleteImageMetaData = useDeleteImageMetaData();
+  const [password, setPassword] = useState('');
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [savedMsg, setSavedMsg] = useState('');
 
-  const [localDescription, setLocalDescription] = useState('');
-  const [isUploading, setIsUploading] = useState(false);
+  const { data: visibility, isLoading } = usePageVisibility();
+  const updateVisibility = useUpdateVisibility();
+
+  const [realisations, setRealisations] = useState(false);
+  const [contact, setContact] = useState(false);
 
   useEffect(() => {
-    if (description !== undefined) {
-      setLocalDescription(description);
+    if (visibility) {
+      setRealisations(visibility.realisations);
+      setContact(visibility.contact);
     }
-  }, [description]);
+  }, [visibility]);
 
-  const handleToggle = async (checked: boolean) => {
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (password === '1109') {
+      setIsAuthenticated(true);
+      setErrorMsg('');
+    } else {
+      setErrorMsg('Mot de passe incorrect');
+    }
+  };
+
+  const handleToggle = async (field: 'realisations' | 'contact', value: boolean) => {
+    const next = {
+      realisations: field === 'realisations' ? value : realisations,
+      contact: field === 'contact' ? value : contact,
+    };
+    setRealisations(next.realisations);
+    setContact(next.contact);
+    setSavedMsg('');
+    setErrorMsg('');
+
     try {
-      await setVisibility.mutateAsync(checked);
-    } catch (error) {
-      console.error('Error toggling visibility:', error);
+      await updateVisibility.mutateAsync({ settings: next, password });
+      setSavedMsg('Modification enregistrée sur le site !');
+      setTimeout(() => setSavedMsg(''), 3000);
+    } catch {
+      setErrorMsg('Erreur lors de la sauvegarde.');
     }
   };
 
-  const handleSaveDescription = () => {
-    setDescription.mutate(localDescription);
-  };
-
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setIsUploading(true);
-
-    try {
-      // Convert file to base64 data URL
-      const reader = new FileReader();
-      
-      reader.onload = async (event) => {
-        const dataUrl = event.target?.result as string;
-        const imageId = `img_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-
-        const metadata: ImageMetaData = {
-          id: imageId,
-          name: file.name,
-          url: dataUrl,
-        };
-
-        await saveImageMetaData.mutateAsync(metadata);
-        setIsUploading(false);
-        e.target.value = '';
-      };
-
-      reader.onerror = () => {
-        console.error('Error reading file');
-        alert('Erreur lors de la lecture du fichier');
-        setIsUploading(false);
-        e.target.value = '';
-      };
-
-      reader.readAsDataURL(file);
-    } catch (error) {
-      console.error('Error uploading image:', error);
-      alert('Erreur lors du téléchargement de l\'image');
-      setIsUploading(false);
-      e.target.value = '';
-    }
-  };
-
-  const handleDeleteImage = async (id: string) => {
-    if (confirm('Êtes-vous sûr de vouloir supprimer cette image ?')) {
-      await deleteImageMetaData.mutateAsync(id);
-    }
-  };
+  if (!isAuthenticated) {
+    return (
+      <div className="container mx-auto flex min-h-[60vh] items-center justify-center px-4">
+        <form
+          onSubmit={handleLogin}
+          className="w-full max-w-sm rounded-xl border border-border bg-card p-6 shadow-sm"
+        >
+          <div className="mb-4 flex items-center justify-center gap-2 text-primary">
+            <Lock className="h-6 w-6" />
+            <h1 className="text-xl font-bold">Accès Administration</h1>
+          </div>
+          <input
+            type="password"
+            placeholder="Code d'accès"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="mb-4 w-full rounded-lg border border-input bg-background px-4 py-2 text-center text-lg tracking-widest"
+          />
+          {errorMsg && (
+            <p className="mb-3 text-center text-sm text-destructive">{errorMsg}</p>
+          )}
+          <button
+            type="submit"
+            className="w-full rounded-lg bg-primary py-2.5 font-semibold text-primary-foreground hover:bg-primary/90"
+          >
+            Déverrouiller
+          </button>
+        </form>
+      </div>
+    );
+  }
 
   return (
-    <div className="py-16 md:py-24">
-      <div className="container mx-auto max-w-4xl px-4">
-        <div className="mb-8 text-center">
-          <h1 className="mb-2 text-4xl font-bold text-foreground">Tableau de Bord Admin</h1>
-          <p className="text-muted-foreground">Gérer le contenu et la visibilité du site</p>
+    <div className="container mx-auto max-w-xl px-4 py-12">
+      <h1 className="mb-2 text-2xl font-bold">Gestion des onglets BIGELEC</h1>
+      <p className="mb-8 text-sm text-muted-foreground">
+        Activez ou désactivez l'affichage des rubriques dans le menu du site en temps réel.
+      </p>
+
+      {isLoading ? (
+        <p>Chargement...</p>
+      ) : (
+        <div className="space-y-4">
+          {/* Interrupteur Nos réalisations */}
+          <div className="flex items-center justify-between rounded-xl border border-border bg-card p-5">
+            <div>
+              <h2 className="font-semibold">Onglet « Nos réalisations »</h2>
+              <p className="text-sm text-muted-foreground">
+                {realisations ? 'Visible par les visiteurs' : 'Masqué sur le site'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleToggle('realisations', !realisations)}
+              className={`relative inline-flex h-8 w-14 items-center rounded-full transition-colors ${
+                realisations ? 'bg-green-600' : 'bg-gray-300'
+              }`}
+            >
+              <span
+                className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform ${
+                  realisations ? 'translate-x-7' : 'translate-x-1'
+                }`}
+              />
+            </button>
+          </div>
+
+          {/* Interrupteur Contact */}
+          <div className="flex items-center justify-between rounded-xl border border-border bg-card p-5">
+            <div>
+              <h2 className="font-semibold">Onglet « Contact / Devis »</h2>
+              <p className="text-sm text-muted-foreground">
+                {contact ? 'Visible par les visiteurs' : 'Masqué sur le site'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleToggle('contact', !contact)}
+              className={`relative inline-flex h-8 w-14 items-center rounded-full transition-colors ${
+                contact ? 'bg-green-600' : 'bg-gray-300'
+              }`}
+            >
+              <span
+                className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform ${
+                  contact ? 'translate-x-7' : 'translate-x-1'
+                }`}
+              />
+            </button>
+          </div>
         </div>
+      )}
 
-        <div className="space-y-6">
-          {/* Visit Counter */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Users className="h-5 w-5" />
-                Compteur de Visites
-              </CardTitle>
-              <CardDescription>Nombre total de visites sur le site</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {visitsLoading ? (
-                <div className="flex items-center justify-center py-4">
-                  <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                </div>
-              ) : (
-                <div className="text-center">
-                  <div className="text-5xl font-bold text-primary">
-                    {visits?.toString() || '0'}
-                  </div>
-                  <p className="mt-2 text-sm text-muted-foreground">visites totales</p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Page Visibility Toggle */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Visibilité de la Page "Nos réalisations"</CardTitle>
-              <CardDescription>
-                Activez ou désactivez l'affichage de la page "Nos réalisations" sur le site public
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {visibilityLoading ? (
-                <div className="flex items-center justify-center py-8">
-                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                </div>
-              ) : (
-                <div className="space-y-6">
-                  <div className="flex items-center justify-between rounded-lg border border-border bg-muted/30 p-6">
-                    <div className="flex items-center gap-4">
-                      {isVisible ? (
-                        <Eye className="h-8 w-8 text-primary" />
-                      ) : (
-                        <EyeOff className="h-8 w-8 text-muted-foreground" />
-                      )}
-                      <div>
-                        <Label htmlFor="visibility-toggle" className="text-base font-semibold">
-                          Page "Nos réalisations"
-                        </Label>
-                        <p className="text-sm text-muted-foreground">
-                          {isVisible ? 'Visible sur le site' : 'Masquée du site'}
-                        </p>
-                      </div>
-                    </div>
-                    <Switch
-                      id="visibility-toggle"
-                      checked={isVisible ?? false}
-                      onCheckedChange={handleToggle}
-                      disabled={setVisibility.isPending}
-                    />
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Content Management */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Contenu "Nos réalisations"</CardTitle>
-              <CardDescription>
-                Gérer le texte de description et les images de la page
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              {/* Description Editor */}
-              <div className="space-y-2">
-                <Label htmlFor="description">Description</Label>
-                {descriptionLoading ? (
-                  <div className="flex items-center justify-center py-8">
-                    <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                  </div>
-                ) : (
-                  <>
-                    <Textarea
-                      id="description"
-                      value={localDescription}
-                      onChange={(e) => setLocalDescription(e.target.value)}
-                      placeholder="Entrez la description de la page Nos réalisations..."
-                      rows={6}
-                      className="resize-none"
-                    />
-                    <Button
-                      onClick={handleSaveDescription}
-                      disabled={setDescription.isPending}
-                      className="w-full sm:w-auto"
-                    >
-                      {setDescription.isPending ? (
-                        <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          Enregistrement...
-                        </>
-                      ) : (
-                        <>
-                          <Save className="mr-2 h-4 w-4" />
-                          Enregistrer la description
-                        </>
-                      )}
-                    </Button>
-                  </>
-                )}
-              </div>
-
-              {/* Image Upload */}
-              <div className="space-y-2">
-                <Label htmlFor="image-upload">Images</Label>
-                <div className="flex items-center gap-2">
-                  <Input
-                    id="image-upload"
-                    type="file"
-                    accept="image/*"
-                    onChange={handleImageUpload}
-                    disabled={isUploading}
-                    className="flex-1"
-                  />
-                  <Button disabled={isUploading} asChild>
-                    <label htmlFor="image-upload" className="cursor-pointer">
-                      {isUploading ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <Upload className="h-4 w-4" />
-                      )}
-                    </label>
-                  </Button>
-                </div>
-                {isUploading && (
-                  <p className="text-sm text-muted-foreground">Téléchargement en cours...</p>
-                )}
-              </div>
-
-              {/* Image Gallery */}
-              <div className="space-y-2">
-                <Label>Images téléchargées</Label>
-                {imagesLoading ? (
-                  <div className="flex items-center justify-center py-8">
-                    <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                  </div>
-                ) : images && images.length > 0 ? (
-                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {images.map((image) => (
-                      <div
-                        key={image.id}
-                        className="group relative overflow-hidden rounded-lg border border-border"
-                      >
-                        <img
-                          src={image.url}
-                          alt={image.name}
-                          className="h-48 w-full object-cover"
-                        />
-                        <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
-                          <Button
-                            variant="destructive"
-                            size="sm"
-                            onClick={() => handleDeleteImage(image.id)}
-                            disabled={deleteImageMetaData.isPending}
-                          >
-                            <Trash2 className="mr-2 h-4 w-4" />
-                            Supprimer
-                          </Button>
-                        </div>
-                        <div className="p-2">
-                          <p className="truncate text-sm text-muted-foreground">{image.name}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="py-8 text-center text-muted-foreground">
-                    Aucune image téléchargée
-                  </p>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+      {savedMsg && (
+        <div className="mt-6 flex items-center gap-2 rounded-lg bg-green-50 p-3 text-sm text-green-700">
+          <CheckCircle2 className="h-5 w-5" />
+          <span>{savedMsg}</span>
         </div>
-      </div>
+      )}
+
+      {errorMsg && (
+        <div className="mt-6 flex items-center gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+          <AlertCircle className="h-5 w-5" />
+          <span>{errorMsg}</span>
+        </div>
+      )}
     </div>
   );
 }
