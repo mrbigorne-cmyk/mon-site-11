@@ -5,6 +5,15 @@ export interface VisibilitySettings {
   contact: boolean;
 }
 
+export interface RealisationItem {
+  id: string;
+  title: string;
+  location: string;
+  description: string;
+  image: string;
+  date: string;
+}
+
 export function usePageVisibility() {
   return useQuery<VisibilitySettings>({
     queryKey: ['pageVisibility'],
@@ -39,9 +48,7 @@ export function useUpdateVisibility() {
         },
         body: JSON.stringify(settings),
       });
-      if (!res.ok) {
-        throw new Error('Mot de passe incorrect');
-      }
+      if (!res.ok) throw new Error('Mot de passe incorrect');
       return await res.json();
     },
     onSuccess: (data) => {
@@ -50,16 +57,63 @@ export function useUpdateVisibility() {
   });
 }
 
-export function useIncrementVisits() {
-  return useMutation({ mutationFn: async () => null });
-}
-
-export function useGetTotalVisits() {
-  return useQuery({ queryKey: ['totalVisits'], queryFn: async () => 0 });
-}
-
 export function useGetRealisations() {
-  return useQuery({ queryKey: ['realisations'], queryFn: async () => [] });
+  return useQuery<RealisationItem[]>({
+    queryKey: ['realisations'],
+    queryFn: async () => {
+      try {
+        const res = await fetch('/api/realisations');
+        if (!res.ok) return [];
+        return await res.json();
+      } catch {
+        return [];
+      }
+    },
+  });
+}
+
+export function useAddRealisation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      item,
+      password,
+    }: {
+      item: { title: string; location: string; description: string; image: string };
+      password: string;
+    }) => {
+      const res = await fetch('/api/realisations', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${password}`,
+        },
+        body: JSON.stringify(item),
+      });
+      if (!res.ok) throw new Error('Erreur lors de la publication');
+      return await res.json();
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(['realisations'], data);
+    },
+  });
+}
+
+export function useDeleteRealisation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, password }: { id: string; password: string }) => {
+      const res = await fetch(`/api/realisations?id=${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${password}` },
+      });
+      if (!res.ok) throw new Error('Erreur lors de la suppression');
+      return await res.json();
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(['realisations'], data);
+    },
+  });
 }
 
 export function useGetNoRealisationsContent() {
@@ -72,12 +126,12 @@ export function useGetNoRealisationsContent() {
   });
 }
 
-export function useAddRealisation() {
+export function useIncrementVisits() {
   return useMutation({ mutationFn: async () => null });
 }
 
-export function useDeleteRealisation() {
-  return useMutation({ mutationFn: async () => null });
+export function useGetTotalVisits() {
+  return useQuery({ queryKey: ['totalVisits'], queryFn: async () => 0 });
 }
 
 export function useSubmitQuoteRequest() {
