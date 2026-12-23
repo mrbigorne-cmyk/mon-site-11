@@ -59,6 +59,54 @@ export default {
       }
     }
 
+    if (url.pathname === "/api/realisations") {
+      if (request.method === "GET") {
+        const raw = await env.BIGELEC_KV.get("realisations_list");
+        const list = raw ? JSON.parse(raw) : [];
+        return new Response(JSON.stringify(list), {
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
+      if (request.method === "POST") {
+        const auth = request.headers.get("Authorization");
+        if (auth !== `Bearer ${ADMIN_PASSWORD}`) {
+          return new Response(JSON.stringify({ error: "Mot de passe incorrect" }), { status: 401 });
+        }
+        const body = await request.json();
+        const raw = await env.BIGELEC_KV.get("realisations_list");
+        const list = raw ? JSON.parse(raw) : [];
+        const newItem = {
+          id: Date.now().toString(),
+          title: String(body.title || "Réalisation BIGELEC"),
+          location: String(body.location || "Velaux"),
+          description: String(body.description || ""),
+          image: String(body.image || ""),
+          date: new Date().toLocaleDateString("fr-FR"),
+        };
+        list.unshift(newItem);
+        await env.BIGELEC_KV.put("realisations_list", JSON.stringify(list));
+        return new Response(JSON.stringify(list), {
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
+      if (request.method === "DELETE") {
+        const auth = request.headers.get("Authorization");
+        if (auth !== `Bearer ${ADMIN_PASSWORD}`) {
+          return new Response(JSON.stringify({ error: "Mot de passe incorrect" }), { status: 401 });
+        }
+        const id = url.searchParams.get("id");
+        const raw = await env.BIGELEC_KV.get("realisations_list");
+        const list = raw ? JSON.parse(raw) : [];
+        const updated = list.filter((item) => item.id !== id);
+        await env.BIGELEC_KV.put("realisations_list", JSON.stringify(updated));
+        return new Response(JSON.stringify(updated), {
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+    }
+
     return env.ASSETS.fetch(request);
   },
 };
