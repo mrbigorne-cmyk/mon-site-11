@@ -1,9 +1,11 @@
 import { Button } from '@/components/ui/button';
 import { useNavigate } from '@tanstack/react-router';
+import { usePageVisibility } from '../hooks/useQueries';
 import { Zap, Shield, Clock, Award } from 'lucide-react';
 
 export default function Accueil() {
   const navigate = useNavigate();
+  const { data: visibility } = usePageVisibility();
 
   const features = [
     {
@@ -31,12 +33,12 @@ export default function Accueil() {
   return (
     <div className="flex flex-col">
       {/* Hero Section with Banner GIF */}
-      <section className="relative w-full">
+      <section className="relative w-full bg-[#182848]">
         <img
           src="https://i.imgur.com/bF4LN7S.gif"
           alt="BIGELEC Solutions Électrique"
-          className="h-auto w-full object-cover"
-          style={{ maxHeight: '600px' }}
+          className="mx-auto h-auto w-full max-w-6xl object-cover"
+          style={{ maxHeight: '500px', imageRendering: 'auto' }}
         />
       </section>
 
@@ -72,20 +74,22 @@ export default function Accueil() {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="bg-gradient-to-r from-primary/10 to-accent/10 py-16">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="mb-4 text-3xl font-bold text-foreground md:text-4xl">
-            Besoin d'un Électricien ?
-          </h2>
-          <p className="mb-8 text-lg text-muted-foreground">
-            Contactez-nous dès aujourd'hui pour un devis gratuit
-          </p>
-          <Button size="lg" onClick={() => navigate({ to: '/contact' })}>
-            Demander un Devis
-          </Button>
-        </div>
-      </section>
+      {/* CTA Section — affichée uniquement si l'interrupteur Contact est activé dans /admin1109 */}
+      {visibility?.contact && (
+        <section className="bg-gradient-to-r from-primary/10 to-accent/10 py-16">
+          <div className="container mx-auto px-4 text-center">
+            <h2 className="mb-4 text-3xl font-bold text-foreground md:text-4xl">
+              Besoin d'un Électricien ?
+            </h2>
+            <p className="mb-8 text-lg text-muted-foreground">
+              Contactez-nous dès aujourd'hui pour un devis gratuit
+            </p>
+            <Button size="lg" onClick={() => navigate({ to: '/contact' })}>
+              Demander un Devis
+            </Button>
+          </div>
+        </section>
+      )}
     </div>
   );
 }
