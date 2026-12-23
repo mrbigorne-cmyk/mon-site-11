@@ -1,12 +1,3 @@
-import {
-  Wrench,
-  Settings,
-  Cable,
-  ShieldCheck,
-  Gauge,
-  AlertCircle,
-} from 'lucide-react';
-
 export default function Services() {
   const services = [
     {
@@ -44,6 +35,29 @@ export default function Services() {
       title: 'Dépannage Urgent',
       description:
         'Intervention rapide pour tous vos problèmes électriques : pannes, courts-circuits, disjonctions.',
+    },
+  ];
+
+  const faqs = [
+    {
+      question: 'Dans quelles communes intervient BIGELEC ?',
+      answer:
+        'BIGELEC est basé à Velaux (13880) et couvre les communes alentours dans les Bouches-du-Rhône : La Fare-les-Oliviers, Rognac, Vitrolles, Ventabren, Coudoux, Berre-l’Étang et le secteur d’Aix-en-Provence.',
+    },
+    {
+      question: 'Quels types de travaux électriques sont pris en charge ?',
+      answer:
+        'Les prestations couvrent l’électricité générale en neuf et en rénovation, la mise en conformité selon la norme NF C 15-100, le remplacement de tableaux électriques, le câblage réseau ainsi que la recherche de pannes.',
+    },
+    {
+      question: 'Pourquoi faire vérifier ou rénover un tableau électrique ancien ?',
+      answer:
+        'Un tableau électrique aux normes NF C 15-100 équipé de disjoncteurs divisionnaires et d’interrupteurs différentiels 30 mA protège les personnes contre les risques d’électrocution et sécurise les appareils domestiques.',
+    },
+    {
+      question: 'BIGELEC intervient-il auprès des particuliers et des professionnels ?',
+      answer:
+        'Oui, les solutions électriques sont conçues aussi bien pour les maisons individuelles et appartements que pour les locaux commerciaux, bureaux et ateliers.',
     },
   ];
 
@@ -89,6 +103,30 @@ export default function Services() {
             solutions adaptées et un accompagnement personnalisé de A à Z.
           </p>
         </div>
+
+        {/* FAQ Section pour le référencement local et les moteurs IA */}
+        <section className="mt-16">
+          <div className="mb-8 text-center">
+            <h2 className="mb-3 text-3xl font-bold text-foreground">
+              Questions Fréquentes sur nos Prestations Électriques
+            </h2>
+            <p className="mx-auto max-w-2xl text-muted-foreground">
+              Informations pratiques sur l’électricité générale, la mise aux normes et notre secteur géographique.
+            </p>
+          </div>
+
+          <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
+            {faqs.map((faq, index) => (
+              <div
+                key={index}
+                className="rounded-lg border border-border bg-card p-6 shadow-sm"
+              >
+                <h3 className="mb-2 text-lg font-semibold text-foreground">{faq.question}</h3>
+                <p className="text-sm leading-relaxed text-muted-foreground">{faq.answer}</p>
+              </div>
+            ))}
+          </div>
+        </section>
       </div>
     </div>
   );
