@@ -32,13 +32,16 @@ export default function Accueil() {
 
   return (
     <div className="flex flex-col">
-      {/* Hero Section with Banner GIF */}
-      <section className="relative w-full bg-[#182848]">
-        <img
-          src="https://i.imgur.com/bF4LN7S.gif"
-          alt="BIGELEC Solutions Électrique"
-          className="mx-auto h-auto w-full max-w-6xl object-cover"
-          style={{ maxHeight: '500px', imageRendering: 'auto' }}
+      {/* Hero Section with Banner MP4 */}
+      <section className="relative w-full">
+        <video
+          src="/assets/banniere.mp4"
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="h-auto w-full object-cover"
+          style={{ maxHeight: '600px' }}
         />
       </section>
 
@@ -74,7 +77,7 @@ export default function Accueil() {
         </div>
       </section>
 
-      {/* CTA Section — affichée uniquement si l'interrupteur Contact est activé dans /admin1109 */}
+      {/* CTA Section */}
       {visibility?.contact && (
         <section className="bg-gradient-to-r from-primary/10 to-accent/10 py-16">
           <div className="container mx-auto px-4 text-center">
