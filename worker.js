@@ -107,6 +107,59 @@ export default {
       }
     }
 
+    if (url.pathname === "/api/stats") {
+      const defaultStats = {
+        visits: 0,
+        devisClicks: 0,
+        sources: { Google: 0, "Bing / IA": 0, Réseaux: 0, Direct: 0 },
+      };
+
+      if (request.method === "GET") {
+        const auth = request.headers.get("Authorization");
+        if (auth !== `Bearer ${ADMIN_PASSWORD}`) {
+          return new Response(JSON.stringify({ error: "Non autorisé" }), { status: 401 });
+        }
+        const raw = await env.BIGELEC_KV.get("site_stats");
+        const stats = raw ? JSON.parse(raw) : defaultStats;
+        return new Response(JSON.stringify(stats), {
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
+      if (request.method === "POST") {
+        const body = await request.json();
+        const raw = await env.BIGELEC_KV.get("site_stats");
+        const stats = raw ? JSON.parse(raw) : defaultStats;
+
+        if (body.type === "visit") {
+          stats.visits = (stats.visits || 0) + 1;
+          const ref = String(body.referrer || "").toLowerCase();
+          let source = "Direct";
+          if (ref.includes("google.")) source = "Google";
+          else if (ref.includes("bing.") || ref.includes("chatgpt") || ref.includes("perplexity") || ref.includes("copilot")) source = "Bing / IA";
+          else if (ref.includes("facebook") || ref.includes("instagram") || ref.includes("linkedin") || ref.includes("t.co")) source = "Réseaux";
+          stats.sources = stats.sources || { Google: 0, "Bing / IA": 0, Réseaux: 0, Direct: 0 };
+          stats.sources[source] = (stats.sources[source] || 0) + 1;
+        } else if (body.type === "devis") {
+          stats.devisClicks = (stats.devisClicks || 0) + 1;
+        } else if (body.type === "reset") {
+          const auth = request.headers.get("Authorization");
+          if (auth !== `Bearer ${ADMIN_PASSWORD}`) {
+            return new Response(JSON.stringify({ error: "Non autorisé" }), { status: 401 });
+          }
+          await env.BIGELEC_KV.put("site_stats", JSON.stringify(defaultStats));
+          return new Response(JSON.stringify(defaultStats), {
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+
+        await env.BIGELEC_KV.put("site_stats", JSON.stringify(stats));
+        return new Response(JSON.stringify({ ok: true }), {
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+    }
+
     return env.ASSETS.fetch(request);
   },
 };
