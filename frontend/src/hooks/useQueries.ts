@@ -51,9 +51,7 @@ export function useUpdateVisibility() {
 }
 
 export function useIncrementVisits() {
-  return useMutation({
-    mutationFn: async () => null,
-  });
+  return useMutation({ mutationFn: async () => null });
 }
 
 export function useGetTotalVisits() {
@@ -82,9 +80,5 @@ export function useGetQuoteRequests() {
 
 export function useUpdateQuoteStatus() {
   return useMutation({ mutationFn: async () => null });
-}
-
-export function useGetRealisations() {
-  return useQuery({ queryKey: ['realisations'], queryFn: async () => [] });
 }
 
