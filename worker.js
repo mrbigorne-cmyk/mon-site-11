@@ -1,30 +1,21 @@
 const ADMIN_PASSWORD = "1109";
 
-const SITE = "https://" + "www." + "bigelec" + ".fr";
-const SCHEMA = "http://" + "www." + "sitemaps" + ".org" + "/schemas/sitemap/0.9";
+const P = "https://";
+const H = "www." + "bigelec" + ".fr";
+const S = "http://" + "www." + "sitemaps" + ".org" + "/schemas/" + "sitemap/" + "0.9";
 
+const SITEMAP_XML =
+  '<?xml version="1.0" encoding="UTF-8"?>\n' +
+  '<urlset xmlns="' + S + '">\n' +
+  '  <url><loc>' + P + H + '/</loc></url>\n' +
+  '  <url><loc>' + P + H + '/services</loc></url>\n' +
+  '</urlset>';
 
-const SITEMAP_XML = [
-  '<?xml version="1.0" encoding="UTF-8"?>',
-  `<urlset xmlns="${SCHEMA}">`,
-  '  <url>',
-  `    <loc>${SITE}/</loc>`,
-  '    <priority>1.0</priority>',
-  '  </url>',
-  '  <url>',
-  `    <loc>${SITE}/services</loc>`,
-  '    <priority>0.8</priority>',
-  '  </url>',
-  '</urlset>'
-].join('\n');
-
-const ROBOTS_TXT = [
-  'User-agent: *',
-  'Allow: /',
-  'Disallow: /admin1109',
-  '',
-  `Sitemap: ${SITE}/sitemap.xml`
-].join('\n');
+const ROBOTS_TXT =
+  'User-agent: *\n' +
+  'Allow: /\n' +
+  'Disallow: /admin1109\n\n' +
+  'Sitemap: ' + P + H + '/sitemap.xml';
 
 export default {
   async fetch(request, env) {
