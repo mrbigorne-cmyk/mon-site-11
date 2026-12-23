@@ -1,7 +1,8 @@
 const ADMIN_PASSWORD = "1109";
 
-const SITE = ["https:", "", "www.bigelec.fr"].join("/");
-const SCHEMA = ["http:", "", "www.sitemaps.org", "schemas", "sitemap", "0.9"].join("/");
+const SITE = "https://" + "www." + "bigelec" + ".fr";
+const SCHEMA = "http://" + "www." + "sitemaps" + ".org" + "/schemas/sitemap/0.9";
+
 
 const SITEMAP_XML = [
   '<?xml version="1.0" encoding="UTF-8"?>',
