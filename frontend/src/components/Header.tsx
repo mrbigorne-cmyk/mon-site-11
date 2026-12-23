@@ -1,36 +1,33 @@
-import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
+import { Link, useRouterState } from '@tanstack/react-router';
 import { usePageVisibility } from '../hooks/useQueries';
 import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
 
 export default function Header() {
-  const navigate = useNavigate();
   const routerState = useRouterState();
   const currentPath = routerState.location.pathname;
-  const { data: isRealisationsVisible } = usePageVisibility();
+  const { data: visibility } = usePageVisibility();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navLinks = [
     { path: '/', label: 'Accueil' },
     { path: '/services', label: 'Services' },
-    ...(isRealisationsVisible ? [{ path: '/realisations', label: 'Nos réalisations' }] : []),
-    { path: '/contact', label: 'Contact' },
+    ...(visibility?.realisations ? [{ path: '/realisations', label: 'Nos réalisations' }] : []),
+    ...(visibility?.contact ? [{ path: '/contact', label: 'Contact' }] : []),
   ];
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto flex h-20 items-center justify-between px-4">
-        {/* Logo and Text */}
         <Link to="/" className="flex items-center gap-3">
           <video
-  src="/assets/BD58F57B-6A33-4412-B4AE-A6D8D85474BA.MP4"
-  autoPlay
-  loop
-  muted
-  playsInline
-  className="h-16 w-auto"
-/>
-
+            src="/assets/BD58F57B-6A33-4412-B4AE-A6D8D85474BA.MP4"
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="h-16 w-auto"
+          />
           <div className="flex flex-col">
             <div className="text-xl font-bold leading-tight md:text-2xl">
               <span className="text-accent">BIG</span>
@@ -42,7 +39,6 @@ export default function Header() {
           </div>
         </Link>
 
-        {/* Desktop Navigation */}
         <nav className="hidden items-center gap-8 md:flex">
           {navLinks.map((link) => (
             <Link
@@ -57,7 +53,6 @@ export default function Header() {
           ))}
         </nav>
 
-        {/* Mobile Menu Button */}
         <button
           className="md:hidden"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -67,7 +62,6 @@ export default function Header() {
         </button>
       </div>
 
-      {/* Mobile Navigation */}
       {mobileMenuOpen && (
         <nav className="border-t border-border bg-background md:hidden">
           <div className="container mx-auto flex flex-col gap-4 px-4 py-4">
