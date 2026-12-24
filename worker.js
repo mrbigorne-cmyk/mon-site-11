@@ -107,6 +107,72 @@ export default {
       }
     }
 
+    if (url.pathname === "/api/messages") {
+      if (request.method === "GET") {
+        const auth = request.headers.get("Authorization");
+        if (auth !== `Bearer ${ADMIN_PASSWORD}`) {
+          return new Response(JSON.stringify({ error: "Non autorisé" }), { status: 401 });
+        }
+        const raw = await env.BIGELEC_KV.get("contact_messages");
+        const list = raw ? JSON.parse(raw) : [];
+        return new Response(JSON.stringify(list), {
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
+      if (request.method === "POST") {
+        const body = await request.json();
+        const raw = await env.BIGELEC_KV.get("contact_messages");
+        const list = raw ? JSON.parse(raw) : [];
+        const newMsg = {
+          id: Date.now().toString(),
+          name: String(body.name || ""),
+          email: String(body._replyto || body.email || ""),
+          phone: String(body.phone || ""),
+          message: String(body.message || ""),
+          date: new Date().toLocaleString("fr-FR", { timeZone: "Europe/Paris" }),
+          status: "Nouveau",
+        };
+        list.unshift(newMsg);
+        await env.BIGELEC_KV.put("contact_messages", JSON.stringify(list));
+        return new Response(JSON.stringify({ ok: true }), {
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
+      if (request.method === "PATCH") {
+        const auth = request.headers.get("Authorization");
+        if (auth !== `Bearer ${ADMIN_PASSWORD}`) {
+          return new Response(JSON.stringify({ error: "Non autorisé" }), { status: 401 });
+        }
+        const body = await request.json();
+        const raw = await env.BIGELEC_KV.get("contact_messages");
+        const list = raw ? JSON.parse(raw) : [];
+        const updated = list.map((m) =>
+          m.id === body.id ? { ...m, status: body.status } : m
+        );
+        await env.BIGELEC_KV.put("contact_messages", JSON.stringify(updated));
+        return new Response(JSON.stringify(updated), {
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
+      if (request.method === "DELETE") {
+        const auth = request.headers.get("Authorization");
+        if (auth !== `Bearer ${ADMIN_PASSWORD}`) {
+          return new Response(JSON.stringify({ error: "Non autorisé" }), { status: 401 });
+        }
+        const id = url.searchParams.get("id");
+        const raw = await env.BIGELEC_KV.get("contact_messages");
+        const list = raw ? JSON.parse(raw) : [];
+        const updated = list.filter((m) => m.id !== id);
+        await env.BIGELEC_KV.put("contact_messages", JSON.stringify(updated));
+        return new Response(JSON.stringify(updated), {
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+    }
+
     if (url.pathname === "/api/stats") {
       const defaultStats = {
         visits: 0,
