@@ -7,8 +7,22 @@ import {
   useDeleteRealisation,
   useGetSiteStats,
   useResetSiteStats,
+  useGetQuoteRequests,
+  useUpdateQuoteStatus,
+  useDeleteQuoteRequest,
 } from '../hooks/useQueries';
-import { Lock, CheckCircle2, AlertCircle, ImagePlus, Trash2, BarChart3, RotateCcw } from 'lucide-react';
+import {
+  Lock,
+  CheckCircle2,
+  AlertCircle,
+  ImagePlus,
+  Trash2,
+  BarChart3,
+  RotateCcw,
+  Inbox,
+  Phone,
+  Mail,
+} from 'lucide-react';
 
 function compressImage(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -47,6 +61,9 @@ export default function Admin() {
   const deleteRealisation = useDeleteRealisation();
   const { data: stats } = useGetSiteStats(password, isAuthenticated);
   const resetStats = useResetSiteStats();
+  const { data: messages = [] } = useGetQuoteRequests(password, isAuthenticated);
+  const updateQuoteStatus = useUpdateQuoteStatus();
+  const deleteQuoteRequest = useDeleteQuoteRequest();
 
   const [realisationsVisible, setRealisationsVisible] = useState(false);
   const [contactVisible, setContactVisible] = useState(false);
@@ -183,7 +200,7 @@ export default function Admin() {
     <div className="container mx-auto max-w-2xl px-4 py-12">
       <h1 className="mb-2 text-2xl font-bold">Gestion du site BIGELEC</h1>
       <p className="mb-8 text-sm text-muted-foreground">
-        Suivez votre audience, gérez l'affichage des onglets et publiez vos chantiers.
+        Suivez votre audience, gérez vos messages clients et publiez vos chantiers.
       </p>
 
       {savedMsg && (
@@ -199,6 +216,89 @@ export default function Admin() {
           <span>{errorMsg}</span>
         </div>
       )}
+
+      {/* Boîte de réception des demandes de devis */}
+      <div className="mb-10 rounded-xl border border-border bg-card p-6 shadow-sm">
+        <div className="mb-4 flex items-center justify-between">
+          <div className="flex items-center gap-2 text-primary">
+            <Inbox className="h-5 w-5" />
+            <h2 className="text-lg font-bold text-foreground">
+              Demandes de devis ({messages.length})
+            </h2>
+          </div>
+          <span className="text-xs text-muted-foreground">+ Copie envoyée sur contact@bigelec.fr</span>
+        </div>
+
+        {messages.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            Aucune demande de devis reçue pour le moment.
+          </p>
+        ) : (
+          <div className="space-y-4">
+            {messages.map((msg) => (
+              <div
+                key={msg.id}
+                className="rounded-lg border border-border bg-background p-4"
+              >
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="font-bold text-foreground">{msg.name}</span>
+                    <span className="ml-2 text-xs text-muted-foreground">{msg.date}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateQuoteStatus.mutate({
+                          id: msg.id,
+                          status: msg.status === 'Nouveau' ? 'Traité' : 'Nouveau',
+                          password,
+                        })
+                      }
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                        msg.status === 'Nouveau'
+                          ? 'bg-orange-100 text-orange-700'
+                          : 'bg-green-100 text-green-700'
+                      }`}
+                    >
+                      {msg.status}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteQuoteRequest.mutate({ id: msg.id, password })}
+                      className="text-destructive hover:opacity-75"
+                      title="Supprimer"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mb-2 flex flex-wrap gap-4 text-xs">
+                  <a
+                    href={`tel:${msg.phone}`}
+                    className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+                  >
+                    <Phone className="h-3.5 w-3.5" />
+                    {msg.phone}
+                  </a>
+                  <a
+                    href={`mailto:${msg.email}`}
+                    className="inline-flex items-center gap-1 text-muted-foreground hover:underline"
+                  >
+                    <Mail className="h-3.5 w-3.5" />
+                    {msg.email}
+                  </a>
+                </div>
+
+                <p className="whitespace-pre-line rounded bg-muted/40 p-3 text-sm text-foreground">
+                  {msg.message}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Tableau de bord Statistiques */}
       <div className="mb-10 rounded-xl border border-border bg-card p-6 shadow-sm">
