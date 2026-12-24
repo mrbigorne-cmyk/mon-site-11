@@ -3,9 +3,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { usePageVisibility } from '../hooks/useQueries';
 import { Phone, Mail, MapPin, CheckCircle2 } from 'lucide-react';
 
 export default function Contact() {
+  const { data: visibility } = usePageVisibility();
   const [formData, setFormData] = useState({
     name: '',
     _replyto: '',
@@ -15,33 +17,46 @@ export default function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
 
+  if (visibility && !visibility.contact) {
+    return (
+      <div className="container mx-auto flex min-h-[50vh] items-center justify-center px-4 py-16">
+        <div className="max-w-md rounded-xl border border-border bg-card p-8 text-center">
+          <h1 className="mb-2 text-2xl font-bold text-foreground">Rubrique en préparation</h1>
+          <p className="text-muted-foreground">
+            Le formulaire de contact sera disponible prochainement.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    
-    // Instantly show success message
     setShowSuccess(true);
     setIsSubmitting(true);
 
-    // Auto-hide message after 3 seconds
     setTimeout(() => {
       setShowSuccess(false);
     }, 3000);
 
-    // Continue with form submission to Formspree
     try {
-      const response = await fetch('https://formspree.io/f/xlgnlbnw', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-        body: JSON.stringify(formData),
-      });
+      await Promise.all([
+        fetch('https://formspree.io/f/xlgnlbnw', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify(formData),
+        }),
+        fetch('/api/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData),
+        }),
+      ]);
 
-      if (response.ok) {
-        // Reset form after successful submission
-        setFormData({ name: '', _replyto: '', phone: '', message: '' });
-      }
+      setFormData({ name: '', _replyto: '', phone: '', message: '' });
     } catch (error) {
       console.error('Form submission error:', error);
     } finally {
@@ -60,7 +75,6 @@ export default function Contact() {
   return (
     <div className="py-16 md:py-24">
       <div className="container mx-auto px-4">
-        {/* Header */}
         <div className="mb-12 text-center">
           <h1 className="mb-4 text-4xl font-bold text-foreground md:text-5xl">Contactez-Nous</h1>
           <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
@@ -70,7 +84,6 @@ export default function Contact() {
         </div>
 
         <div className="grid gap-12 lg:grid-cols-2">
-          {/* Contact Information */}
           <div className="space-y-8">
             <div>
               <h2 className="mb-6 text-2xl font-bold text-foreground">Nos Coordonnées</h2>
@@ -140,7 +153,6 @@ export default function Contact() {
             </div>
           </div>
 
-          {/* Contact Form */}
           <div className="rounded-lg border border-border bg-card p-8">
             <h2 className="mb-6 text-2xl font-bold text-foreground">Envoyez-nous un Message</h2>
 
@@ -204,12 +216,11 @@ export default function Contact() {
                 {isSubmitting ? 'Envoi en cours...' : 'Envoyer le Message'}
               </Button>
 
-              {/* Success message that appears instantly and fades after 3 seconds */}
               {showSuccess && (
-                <div 
+                <div
                   className="flex items-center gap-2 rounded-lg bg-primary/10 p-4 text-primary transition-opacity duration-500"
-                  style={{ 
-                    animation: 'fadeIn 0.3s ease-in, fadeOut 0.5s ease-out 2.5s forwards' 
+                  style={{
+                    animation: 'fadeIn 0.3s ease-in, fadeOut 0.5s ease-out 2.5s forwards',
                   }}
                 >
                   <CheckCircle2 className="h-5 w-5" />
@@ -220,7 +231,7 @@ export default function Contact() {
           </div>
         </div>
       </div>
-      
+
       <style>{`
         @keyframes fadeIn {
           from { opacity: 0; transform: translateY(-10px); }
