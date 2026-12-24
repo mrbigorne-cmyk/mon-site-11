@@ -14,6 +14,16 @@ export interface RealisationItem {
   date: string;
 }
 
+export interface ContactMessageItem {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  message: string;
+  date: string;
+  status: string;
+}
+
 export interface SiteStats {
   visits: number;
   devisClicks: number;
@@ -127,6 +137,66 @@ export function useDeleteRealisation() {
   });
 }
 
+export function useGetQuoteRequests(password?: string, enabled = false) {
+  return useQuery<ContactMessageItem[]>({
+    queryKey: ['quoteRequests'],
+    enabled: Boolean(password) && enabled,
+    queryFn: async () => {
+      const res = await fetch('/api/messages', {
+        headers: { Authorization: `Bearer ${password}` },
+      });
+      if (!res.ok) return [];
+      return await res.json();
+    },
+  });
+}
+
+export function useUpdateQuoteStatus() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      id,
+      status,
+      password,
+    }: {
+      id: string;
+      status: string;
+      password: string;
+    }) => {
+      const res = await fetch('/api/messages', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${password}`,
+        },
+        body: JSON.stringify({ id, status }),
+      });
+      if (!res.ok) throw new Error('Erreur statut');
+      return await res.json();
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(['quoteRequests'], data);
+    },
+  });
+}
+
+export function useDeleteQuoteRequest() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, password }: { id: string; password: string }) => {
+      const res = await fetch(`/api/messages?id=${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${password}` },
+      });
+      if (!res.ok) throw new Error('Erreur suppression');
+      return await res.json();
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(['quoteRequests'], data);
+    },
+  });
+}
+
 export function useIncrementVisits() {
   return useMutation({
     mutationFn: async () => {
@@ -202,13 +272,5 @@ export function useGetTotalVisits() {
 }
 
 export function useSubmitQuoteRequest() {
-  return useMutation({ mutationFn: async () => null });
-}
-
-export function useGetQuoteRequests() {
-  return useQuery({ queryKey: ['quoteRequests'], queryFn: async () => [] });
-}
-
-export function useUpdateQuoteStatus() {
   return useMutation({ mutationFn: async () => null });
 }
