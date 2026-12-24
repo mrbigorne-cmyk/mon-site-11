@@ -38,25 +38,13 @@ export default function Header() {
           onClick={handleLogoClick}
           role="button"
           tabIndex={0}
-          className="flex cursor-pointer select-none items-center gap-3"
+          className="flex cursor-pointer select-none items-center"
         >
-          <video
-            src="/assets/BD58F57B-6A33-4412-B4AE-A6D8D85474BA.MP4"
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="h-16 w-auto pointer-events-none"
+          <img
+            src="/assets/logo-header.webp"
+            alt="BIGELEC - Solution électrique"
+            className="pointer-events-none h-14 w-auto object-contain mix-blend-multiply md:h-16"
           />
-          <div className="flex flex-col">
-            <div className="text-xl font-bold leading-tight md:text-2xl">
-              <span className="text-accent">BIG</span>
-              <span className="text-primary">ELEC</span>
-            </div>
-            <div className="text-xs text-muted-foreground md:text-sm">
-              solution électrique
-            </div>
-          </div>
         </div>
 
         <nav className="hidden items-center gap-8 md:flex">
